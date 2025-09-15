@@ -10,6 +10,53 @@ A real-time vehicle safety alert system using computer vision and SMS notificati
 - **SMS Alerts:** Sends safety alerts via SMS Chef API for detected issues.
 - **Database Integration:** Stores and retrieves owner details using MySQL.
 
+## APIs Used
+
+### 1. Plate Recognizer API
+
+- **Purpose:** Automatically detects and reads license plates from vehicle images.
+- **Endpoint:** `https://api.platerecognizer.com/v1/plate-reader/`
+- **Authentication:** Requires an API token set as the environment variable `Plate_Recogniser_API_Token`.
+- **Usage:**  
+  The app sends a POST request with the processed vehicle image and region info. The API returns detected license plate text.
+- **Integration Example:**
+  ```python
+  response = requests.post(
+      'https://api.platerecognizer.com/v1/plate-reader/',
+      data=dict(regions=["in"]),
+      files=dict(upload=fp),
+      headers={'Authorization': 'Token {}'.format(token)}
+  )
+  ```
+
+### 2. SMS Chef API
+
+- **Purpose:** Sends SMS alerts to vehicle owners about detected safety issues.
+- **Endpoint:** `https://www.cloud.smschef.com/api/send/sms`
+- **Authentication:** Requires API key (`SMS CHEF API KEY`) and device unique ID (`SMS CHEF DEVICE UNIQUE ID`) as environment variables.
+- **Usage:**  
+  The app sends a POST request with message details, phone number, and authentication info. The API delivers the SMS to the specified number.
+- **Integration Example:**
+  ```python
+  message_dict = {
+      "secret": apiSecret,
+      "mode": "devices",
+      "device": device_id,
+      "sim": 1,
+      "priority": 1,
+      "phone": phone_num,
+      "message": message
+  }
+  response = requests.post(url="https://www.cloud.smschef.com/api/send/sms", params=message_dict).json()
+  ```
+
+### 3. MySQL Database
+
+- **Purpose:** Stores registered vehicle owner details (name, license number, phone number).
+- **Connection:** Uses `mysql.connector` with credentials from the environment variable `MySQL DataBase Password`.
+- **Usage:**  
+  The app queries the database to fetch the phone number for a recognized license plate and to register new owners.
+
 ## Requirements
 
 Install dependencies using:
@@ -47,7 +94,7 @@ Required modules:
    - `SMS CHEF DEVICE UNIQUE ID`
 
 3. **Assets:**  
-   Place your logo/image as `vvss.png` in the project root. YOU NEED TO ADD THIS.
+   Place your logo/image as `vvss.png` in the project root.
 
 ## Usage
 
